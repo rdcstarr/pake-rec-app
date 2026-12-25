@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/tw93/Pake/main/schema/pake.schema.json",
+  "url": "https://app.recwebnetwork.com/",
+  "name": "Rec App",
+  "identifier": "tools.rec.rec-app",
+  "title": "Rec App",
+  "icon": "icons/rec-app.png",
+  "width": 1400,
+  "height": 1000,
+  "minWidth": 1000,
+  "minHeight": 700,
+  "appVersion": "1.0.0",
+  "newWindow": true,
+  "safeDomain": "app.recwebnetwork.com",
+  "enableFind": true
+}
