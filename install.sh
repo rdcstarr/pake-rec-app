@@ -38,7 +38,7 @@ trap 'rm -rf "$TMP"' EXIT
 # still have the old version" is otherwise invisible until the app is open.
 published_version() {
   local latest
-  latest="$(curl -sI --proto '=https' -o /dev/null -w '%{redirect_url}' "$RELEASES" || true)"
+  latest="$(curl -sI --max-time 20 --proto '=https' -o /dev/null -w '%{redirect_url}' "$RELEASES" || true)"
   case "$latest" in
     */releases/tag/*) printf '%s' "${latest##*/}" ;;
     *) printf '' ;;
@@ -47,7 +47,7 @@ published_version() {
 
 diagnose() {
   local asset="$1" latest
-  latest="$(curl -sI --proto '=https' -o /dev/null -w '%{redirect_url}' "$RELEASES" || true)"
+  latest="$(curl -sI --max-time 20 --proto '=https' -o /dev/null -w '%{redirect_url}' "$RELEASES" || true)"
 
   case "$latest" in
     */releases/tag/*)
@@ -60,7 +60,7 @@ diagnose() {
 }
 
 fetch() {
-  curl -fL --proto '=https' --tlsv1.2 --progress-bar -o "$2" "$1" || diagnose "$(basename "$1")"
+  curl -fL --proto '=https' --tlsv1.2 --speed-limit 1000 --speed-time 30 --progress-bar -o "$2" "$1" || diagnose "$(basename "$1")"
 }
 
 install_macos() {

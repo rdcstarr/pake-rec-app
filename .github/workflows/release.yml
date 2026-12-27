@@ -18,8 +18,7 @@ jobs:
     name: ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     strategy:
-      # One platform failing must not cancel the other: a release with one of
-      # two installers beats no release at all.
+      # One platform failing must not hide whether the others build.
       fail-fast: false
       matrix:
         include:
@@ -52,6 +51,16 @@ jobs:
         shell: bash
         run: node scripts/drop-context-menu.mjs
 
+      # Rec App draws its top bar where the window's title bar would be and drags
+      # the window from it. The three scripts put the buttons in that bar and take
+      # away what Pake lays over it; each fails if Pake has changed shape.
+      - name: Hand the title bar to Rec App
+        shell: bash
+        run: |
+          node scripts/place-window-buttons.mjs
+          node scripts/drop-drag-strip.mjs
+          node scripts/drop-top-padding.mjs
+
       # WKWebView ships with the trackpad's back/forward swipe off, and Pake
       # never turns it on, so the swipe only dragged the page sideways. The
       # script fails if window.rs has changed shape.
@@ -64,6 +73,12 @@ jobs:
       - name: Reword the download toasts
         shell: bash
         run: node scripts/reword-download-toasts.mjs
+
+      # Pake cannot update the app it builds. This adds the updater on macOS, and
+      # fails if the files it hooks into have changed shape.
+      - name: Add the updater
+        shell: bash
+        run: node scripts/add-updater.mjs
 
       - name: Cache Rust build
         uses: actions/cache@v4
@@ -117,8 +132,9 @@ jobs:
 
   release:
     needs: build
-    # always(): publish whatever did build, even when one platform failed.
-    if: ${{ always() && github.ref_type == 'tag' }}
+    # Only when every platform built: the app offers whatever is the latest release,
+    # so one with no build for it would be an update that can never be installed.
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -128,7 +144,6 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: artifacts/**/*
-          # Guards the case where every platform failed and the release would
-          # otherwise be published empty.
+          # Guards against publishing an empty release.
           fail_on_unmatched_files: true
           generate_release_notes: true
