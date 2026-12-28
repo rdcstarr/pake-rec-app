@@ -15,6 +15,7 @@ set -euo pipefail
 REPO="rdcstarr/pake-rec-app"
 BASE="https://github.com/${REPO}/releases/latest/download"
 RELEASES="https://github.com/${REPO}/releases/latest"
+OFFLINE="GitHub could not be reached. Check your connection and try again."
 
 say()  { printf '\033[36m==\033[0m %s\n' "$*"; }
 warn() { printf '\033[33m!!\033[0m %s\n' "$*" >&2; }
@@ -38,7 +39,7 @@ trap 'rm -rf "$TMP"' EXIT
 # still have the old version" is otherwise invisible until the app is open.
 published_version() {
   local latest
-  latest="$(curl -sI --max-time 20 --proto '=https' -o /dev/null -w '%{redirect_url}' "$RELEASES" || true)"
+  latest="$(curl -sI --max-time 20 --proto '=https' -o /dev/null -w '%{redirect_url}' "$RELEASES")" || die "$OFFLINE"
   case "$latest" in
     */releases/tag/*) printf '%s' "${latest##*/}" ;;
     *) printf '' ;;
@@ -47,7 +48,7 @@ published_version() {
 
 diagnose() {
   local asset="$1" latest
-  latest="$(curl -sI --max-time 20 --proto '=https' -o /dev/null -w '%{redirect_url}' "$RELEASES" || true)"
+  latest="$(curl -sI --max-time 20 --proto '=https' -o /dev/null -w '%{redirect_url}' "$RELEASES")" || die "$OFFLINE"
 
   case "$latest" in
     */releases/tag/*)
@@ -60,7 +61,10 @@ diagnose() {
 }
 
 fetch() {
-  curl -fL --proto '=https' --tlsv1.2 --speed-limit 1000 --speed-time 30 --progress-bar -o "$2" "$1" || diagnose "$(basename "$1")"
+  curl -fL --proto '=https' --tlsv1.2 --speed-limit 1000 --speed-time 30 --progress-bar -o "$2" "$1" && return
+  # 22 is an answer from GitHub that is an error, so the file is not there; any other is the connection.
+  if [ $? -ne 22 ]; then die "The download stopped. Check your connection and try again."; fi
+  diagnose "$(basename "$1")"
 }
 
 install_macos() {
