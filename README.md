@@ -67,7 +67,7 @@ upgrade has moved what it anchors to.
 | `drop-drag-strip.mjs` | Removes the invisible strip Pake lays over that bar to drag the window |
 | `drop-top-padding.mjs` | Removes the stylesheet that pads the top of the page for other sites |
 | `allow-swipe-navigation.mjs` | Turns on the trackpad's back and forward swipe on macOS |
-| `allow-clipboard-paste.mjs` | Lets Rec App's Paste button read the clipboard on macOS without a second prompt |
+| `allow-clipboard-paste.mjs` | Adds `native/clipboard.rs`, so Rec App's Paste button reads the clipboard on macOS without a second prompt, and nothing from another site does |
 | `add-updater.mjs` | Adds `native/updater.rs`, which updates the app from its releases on macOS |
 | `reword-download-toasts.mjs` | Says plainly that a download started, was saved or failed |
 
