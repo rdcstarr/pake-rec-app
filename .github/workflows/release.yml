@@ -68,6 +68,12 @@ jobs:
         shell: bash
         run: node scripts/allow-swipe-navigation.mjs
 
+      # WKWebView asks again, with a menu of its own, each time the page reads the
+      # clipboard. The script fails if window.rs has changed shape.
+      - name: Allow clipboard paste
+        shell: bash
+        run: node scripts/allow-clipboard-paste.mjs
+
       # Pake announces a download in its own English; the script gives it plain
       # sentences and fails if util.rs has changed shape.
       - name: Reword the download toasts
